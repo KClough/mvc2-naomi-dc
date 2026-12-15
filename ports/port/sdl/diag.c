@@ -17,6 +17,9 @@
 
 #include "naomi_host.h"
 #include "diag.h"
+#ifdef MVC2_MISTER
+#include "mister_front.h"
+#endif
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -380,6 +383,11 @@ void diag_shown(double hz, double draw_ms, double show_ms) {
     }
     last_us = now;
     at = (double)(now - start_us) / 1e6;
+#ifdef MVC2_MISTER
+    if (ms > late_ms) {
+        mister_sys_late(run.shown + 1, (unsigned)(ms * 1000));     /* what took the time, for the log */
+    }
+#endif
     frame_count(&run, ms, draw_ms, show_ms, at);
     frame_count(&minute, ms, draw_ms, show_ms, at);
     if (now - minute_us >= 60000000u) {

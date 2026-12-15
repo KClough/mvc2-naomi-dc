@@ -140,8 +140,8 @@ The timer, gauges, words and menus:
 - **F11** or **Alt+Enter** toggles full screen, using the kind you picked last (saved as `fullscreen_kind`).
 - **Speed:** `rate` in `mvc2.cfg`: `arcade`, `arcade15`, `dc` (the default) or a number from 57 to 61. See
   [As the arcade](#as-the-arcade) below.
-- **Sound output:** F1's OUTPUT, or `audio_device`, by name. On Windows the game takes the output for itself
-  (MODE, `audio_exclusive`) for the least delay. See [As the arcade](#as-the-arcade).
+- **Sound output:** F1's OUTPUT, or `audio_device`, by name. On Windows the game shares the output by default; MODE
+  (`audio_exclusive = on`) takes it for the game alone, for the least delay. See [As the arcade](#as-the-arcade).
 - **Volume:** F1's VOLUME, or `volume`, from 0 (off) to 100 (the default). In exclusive mode some sound cards
   ignore Windows' volume, so turn the game down here.
 
@@ -209,7 +209,7 @@ audio_exclusive = on
 - **The board's pixels.** `sprites = texel` with `scale = integer` draws the characters' own pixels evenly. At
   `resolution = 4.2` the picture is 2688 by 2016 on a 4K display, and each pixel of a character is 7 by 9 screen
   pixels.
-- **Sound on time.** Exclusive mode (`audio_exclusive = on`, the default) gets the sound out faster than Windows'
+- **Sound on time.** Exclusive mode (`audio_exclusive = on`; off, sharing the output, is the default) gets the sound out faster than Windows'
   mixer: about 30 ms instead of 90 on one test card. Pick your sound card's own output in F1's OUTPUT and check
   MODE says EXCLUSIVE. A virtual device (like an ASIO host's virtual input) adds its own buffer, enough to hear
   the sound lag behind the picture. Exclusive mode mutes other programs on that output while the game has it. If it's

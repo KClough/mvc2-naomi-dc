@@ -27,6 +27,7 @@ DECOMP = os.environ.get("MVC2_DECOMP", os.path.dirname(ROOT))
 BUILD = os.environ.get("FCR_BUILD", os.path.join(ROOT, "build-fcr"))
 NM = os.environ.get("FCR_NM", "C:/msys64/mingw32/bin/nm.exe")
 PLW = 0x5A4
+LOG_PREFIX = re.compile(r"^[0-9:.-]{12} +\d+\.\d{3} f[0-9-]* *\t")    # a game log line's time and frame, before the message
 NAMES = ["pl_work", "vs_sys_work", "sw_work", "SystemWork", "sel_w", "nl_random_next", "Global_work", "Krnd0", "stage_no"]
 DUMP = [("pl_work", PLW * 6), ("vs_sys_work", 0xC0), ("sw_work", 0x28), ("SystemWork", 0x100), ("Krnd0", 8),
         ("nl_random_next", 4), ("stage_no", 4), ("sel_w", 0x58)]
@@ -368,6 +369,7 @@ def run_slide(log):
     """How far the port's executable loaded from its link address (hunt.c's "hunt: slide" line)."""
     try:
         for line in open(log, errors="replace"):
+            line = LOG_PREFIX.sub("", line)
             if line.startswith("hunt: slide "):
                 return int(line.split()[2], 16)
     except OSError:

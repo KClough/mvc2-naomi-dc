@@ -12,6 +12,7 @@ EXE = os.environ.get("HUNT_EXE", os.path.join(ROOT, "build-pc", "mvc2.exe"))
 FC = os.environ.get("HUNT_FC", os.path.join(ROOT, "build", "fc"))
 ROM = os.path.join(DECOMP, "roms", "mvsc2.7z")
 NM = "C:/msys64/mingw32/bin/nm.exe"
+LOG_PREFIX = re.compile(r"^[0-9:.-]{12} +\d+\.\d{3} f[0-9-]* *\t")    # a game log line's time and frame, before the message
 NAMES = ["pl_work", "vs_sys_work", "sw_work", "SystemWork", "sel_w", "nl_random_next", "Global_work", "Krnd0"]
 DUMP = [("pl_work", 0x5A4 * 6), ("vs_sys_work", 0xC0), ("sw_work", 0x28), ("SystemWork", 0x100), ("Krnd0", 4)]
 if os.environ.get("HUNT_WORKS"):
@@ -194,6 +195,7 @@ def run_slide(log):
     """How far the port's executable loaded from its link address (hunt.c's "hunt: slide" line)."""
     try:
         for line in open(log, errors="replace"):
+            line = LOG_PREFIX.sub("", line)
             if line.startswith("hunt: slide "):
                 return int(line.split()[2], 16)
     except OSError:

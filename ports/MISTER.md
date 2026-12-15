@@ -198,6 +198,18 @@ the old clock back when the game ends. At 1000 MHz the arcade game holds 60 fps 
 the MiSTer's usual 800 MHz it drops a few frames, mostly while a pick loads. If your board can't handle 1000 MHz (the
 game hangs or the MiSTer stops responding), add `PND_CPU_MHZ=800` to `games/mvc2/env.txt`.
 
+## Lurches and dropped frames
+
+The game needs nearly all of one of the ARM's two cores. Anything else that takes time on it makes the game drop
+frames, from small hitches to big lurches. Known causes:
+
+- Danik's Hybrid Ports
+- older versions of Zaparoo and of Pinedra; update them
+- certain Bluetooth pads, keyboards and adapters. A wired pad, or the pad's own USB dongle, avoids it
+
+If you still see lurches, please post `games/mvc2/logs/last-run.log` in a GitHub issue. It lists your devices and
+the programs running, and for each lurch, what took the time.
+
 ## Quitting
 
 Hold Start and Coin for two seconds: the game ends and the MiSTer menu comes back. Or pick Core on the OSD's System

@@ -1173,6 +1173,7 @@ int main(int argc, char** argv) {
         return pick_why() != PICK_QUIT ? 10 + pick_why() : 1;
     }
     game_priority();
+    mister_sys_start();
     /* the log's watchdog, late frames and Pinedra's counters, on CPU1 */
     diag_watch_begin = mister_on_cpu1;
     diag_each_second = mister_gl_watch;
@@ -1361,6 +1362,7 @@ int main(int argc, char** argv) {
     mister_audio_close();
     diag_at(DIAG_EXIT);
     diag_stop();
+    mister_sys_stop(presented);
     if (nl_tex_collisions > 5) {
         host_log("tex: %u sources with one hash in all, told apart by their bytes", nl_tex_collisions);
     }
