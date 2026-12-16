@@ -979,7 +979,7 @@ static void set_scaling(void) {
     static const SDL_RendererLogicalPresentation mode[] = { SDL_LOGICAL_PRESENTATION_LETTERBOX,
                                                            SDL_LOGICAL_PRESENTATION_INTEGER_SCALE,
                                                            SDL_LOGICAL_PRESENTATION_STRETCH };
-    SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
+    SDL_GetRenderOutputSize(renderer, &w, &h);     /* the window's, not the picture's in it */
     if (!scale_given) {
         /* texel sprites full screen: 2688 by 2016 shown pixel for pixel where it fits */
         scaling = view_sprites == RD_SPRITES_TEXEL && (SDL_GetWindowFlags(window) & FULLSCREEN) && w >= 2688 && h >= 2016;
@@ -1505,6 +1505,23 @@ static void present_menu(void) {
 
 void menu_mouse_event(SDL_Event* e) {
 #ifdef MVC2_SDL3
+    if (gpu && gpu_one_to_one && gpu_screen != NULL) {
+        /* the frame shown pixel for pixel in the middle (show_over), not in the 640 by 480 box: placed by it */
+        int ow, oh;
+        float *x = &e->motion.x, *y = &e->motion.y;
+        if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+            x = &e->button.x, y = &e->button.y;
+        } else if (e->type == SDL_EVENT_MOUSE_WHEEL) {
+            x = &e->wheel.mouse_x, y = &e->wheel.mouse_y;
+        }
+        SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+        SDL_ConvertEventToRenderCoordinates(renderer, e);
+        SDL_GetRenderOutputSize(renderer, &ow, &oh);
+        set_scaling();
+        *x = (*x - (float)((ow - gpu_screen->w) / 2)) * RD_WIDTH / (float)gpu_screen->w;
+        *y = (*y - (float)((oh - gpu_screen->h) / 2)) * RD_HEIGHT / (float)gpu_screen->h;
+        return;
+    }
     SDL_ConvertEventToRenderCoordinates(renderer, e);
 #else
     (void)e;    /* SDL2 gives it in the logical size already */

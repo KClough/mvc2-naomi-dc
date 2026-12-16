@@ -1047,6 +1047,8 @@ static int value_end(int a) {
     return VALUE + 3 + (int)strlen(setting(a, one, sizeof one)) + 1;
 }
 
+static int moved_x = -1, moved_y = -1;     /* where the mouse last moved to */
+
 static void mouse(SDL_Event* e) {
     int x, y, line, a, p, col, end, click;
     menu_mouse_event(e);
@@ -1060,6 +1062,12 @@ static void mouse(SDL_Event* e) {
     click = e->type == SDL_EVENT_MOUSE_BUTTON_DOWN ? e->button.button : 0;
     x = click ? (int)e->button.x : (int)e->motion.x;
     y = click ? (int)e->button.y : (int)e->motion.y;
+    if (!click && x == moved_x && y == moved_y) {
+        return;     /* SDL's moves that don't move: the row chosen by keys stays */
+    }
+    if (!click) {
+        moved_x = x, moved_y = y;
+    }
     line = y >= TOP - 2 ? (y - TOP + 2) / line_h : -1;
     if (waiting) {
         waiting = click ? 0 : waiting;
