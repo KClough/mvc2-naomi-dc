@@ -12,6 +12,10 @@ extern char host_span_data_begin[], host_span_data_end[], host_span_bss_begin[],
 
 static const HOST_SPAN host_span = { host_span_data_begin, host_span_data_end, host_span_bss_begin, host_span_bss_end };
 
+/* here, outside the span, so a restart doesn't clear them: the log would stop at the first restart */
+void (*host_crumb)(const char* what);
+FILE* host_log_file;    /* a copy of the log, written as it goes (the PC's mvc2.log) */
+
 static struct {
     const HOST_SPAN* span;
     char* data;
