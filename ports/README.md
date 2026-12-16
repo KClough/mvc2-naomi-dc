@@ -213,7 +213,7 @@ Flycast's), and the arcade's settings and bookkeeping are `eeprom.bin` and `back
 On x86 it's the same 32-bit (`i686`) build as on Windows, for a Steam Machine or any x86-64 system with 32-bit
 libraries. Releases are built with `sh tools/linux/build.sh VERSION OUTDIR`, inside `tools/linux/Dockerfile`'s image
 (Debian bullseye, so it needs glibc 2.31 or newer, with SDL 3.4.2). That makes `mvc2-linux-VERSION.tar.gz`: the
-Windows zip's files, with `MvC2-VERSION-i686.AppImage` in place of the executables. Run from the AppImage, the game
+Windows zip's files, with `MvC2-i686.AppImage` in place of the executables. Run from the AppImage, the game
 keeps its data, `mvc2.cfg` and saves in the AppImage's folder.
 
 To build it yourself, with gcc's 32-bit libraries and an i686 SDL3:

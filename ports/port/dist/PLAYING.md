@@ -342,7 +342,7 @@ its settings and bookkeeping in `eeprom.bin` and `backup.bin` there.
 
 ## Linux and a Steam Machine
 
-The Linux build is one file, `MvC2-VERSION-i686.AppImage`, a 32-bit x86 program. It needs the system's 32-bit C
+The Linux build is one file, `MvC2-i686.AppImage`, a 32-bit x86 program. It needs the system's 32-bit C
 library, FUSE (to open the AppImage), and for the GPU renderer, a 32-bit Vulkan driver (for GL, a 32-bit OpenGL
 one). SteamOS and Steam install these. Unpack the archive somewhere you can write to, like your home folder: the
 game's data, `mvc2.cfg` and saves live next to the AppImage.
