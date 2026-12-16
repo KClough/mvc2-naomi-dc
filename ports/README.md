@@ -80,7 +80,7 @@ vsync only lines each frame up with a refresh. `rate` in `mvc2.cfg` changes the 
 - or any number from 57 to 61.
 
 If vsync would slow the game down (the display is slower than the rate), it gets turned off and the log says so.
-`vsync = on` or `off` decides it yourself. For tests, `MVC2_FPS=n` sets any rate and `MVC2_FPS=0` runs flat out.
+`vsync = on` or `off` decides it yourself (F1's RATE and VSYNC set both too). For tests, `MVC2_FPS=n` sets any rate and `MVC2_FPS=0` runs flat out.
 
 ### Drawing
 
@@ -185,10 +185,17 @@ controllers SDL doesn't know.
 | F11, Alt+Enter                        | full screen, `desktop` or `exclusive` (set in F1's FULL SCREEN)   |
 | Escape                                | quit                                                              |
 
-The F1 menu has three pages; Tab or a shoulder button turns the page. On CONTROLS, Enter sets a control from the next
-key or button you press, Delete puts back its default, and Escape closes it. SETTINGS has the renderer, the picture,
-full screen, the sound, UNLOCK ALL, REGION, the test menu and a restart, and NETPLAY hosts or joins a game. `mvc2.cfg` keeps the controls, one per
-line (`p1 b1 = key:A, pad:x`), plus the settings, the scaling and the window size.
+The F1 menu has four tabs; Tab or a shoulder button changes the tab, and Shift+Tab goes back. The mouse works too. On
+CONTROLS, Enter sets that control and then each one below it from the keys or buttons you press in turn (F2 or holding
+Back skips one, Escape or holding Start finishes), Delete puts its default back, and Escape closes the menu. SETTINGS
+has the sound, UNLOCK ALL, REGION, the test menu, a restart and the update reminder. DISPLAY has the renderer, the
+picture, full screen, and the game's speed, vsync and VRR, all taking effect at once. NETPLAY hosts or joins a game.
+`mvc2.cfg` keeps the controls, one per line (`p1 b1 = key:A, pad:x`), plus the settings, the scaling and the window
+size.
+
+Once a day the game checks GitHub for a newer release. When there is one, it offers to update itself at the start,
+and F1 shows it too; the release is checked against its signature before it's installed. `update_check = off` turns
+the check off (PLAYING.md's Updates has the rest).
 
 F2 opens the arcade's test menu: game data and settings (difficulty, damage, timer, continue, game speed and so on),
 plus free play. Arrows choose, Enter sets, Escape goes back. SAVE & EXIT writes `eeprom.bin` (and `freeplay = on`

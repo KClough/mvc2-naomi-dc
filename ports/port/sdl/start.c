@@ -14,6 +14,7 @@
 #include "mister_front.h"
 #else
 #include "sdl_front.h"
+#include "menu_sdl.h"
 #endif
 
 #include "naomi_host.h"
@@ -474,13 +475,15 @@ static void unpack_progress(uint32_t done, uint32_t total) {
     mister_unpacking(unpacking, done, total);
 }
 #elif !defined(__3DS__) && !defined(__PSP__)
-/* the window's title says how far it is, and the window keeps answering */
+static char progress_text[600];     /* the screen's text, for the job under way */
+
+/* a screen with a bar, and the window's title, say how far it is; the window keeps answering */
 static void unpack_progress(uint32_t done, uint32_t total) {
     static uint32_t shown = ~0u;
     uint32_t pct = total > 0 ? (uint32_t)((uint64_t)done * 100 / total) : 0;
     SDL_Window* w = SDL_GetKeyboardFocus();
     char title[100];
-    SDL_PumpEvents();
+    sdl_progress("ONE-TIME DISC UNPACK", progress_text, done, total);
     if (pct != shown && w != NULL) {
         shown = pct;
         snprintf(title, sizeof title, "Marvel vs. Capcom 2: unpacking the disc's files, %u%%", (unsigned)pct);
@@ -517,6 +520,9 @@ static int unpack_disc(const char* dir) {
     unpacking = image != NULL ? image : "";
     err = dc_image_unpack(dir, unpack_progress);
 #else
+    snprintf(progress_text, sizeof progress_text,
+             "THE DISC'S FILES ARE UNPACKED FROM %.60s (210 MB), SO THE GAME CAN READ THEM QUICKLY. THIS HAPPENS ONLY "
+             "ONCE.", image != NULL ? image : "ITS IMAGE");
     err = dc_image_unpack(dir, unpack_progress);
     if (SDL_GetKeyboardFocus() != NULL) {
         SDL_SetWindowTitle(SDL_GetKeyboardFocus(), "Marvel vs. Capcom 2");

@@ -12,6 +12,7 @@
 
 int menu_active(void);
 void menu_open_join(const char* code);  /* netplay's page over the game, the code filled in */
+void menu_open_update(int now);         /* the note at the start: a newer release is out; now: UPDATE NOW */
 int menu_event(const SDL_Event* e);         /* 1 when it took the event */
 enum { MENU_ASK_NONE, MENU_ASK_TEST, MENU_ASK_RESTART };
 int menu_take_ask(void);                    /* what the menu asked for as it closed, once: MENU_ASK_* */
@@ -24,7 +25,13 @@ void view_drawn(int* fw, int* fh);          /* the size the GPU draws it at, in 
 enum { FULL_OFF, FULL_DESKTOP, FULL_EXCLUSIVE };
 int fullscreen_kind(void);                  /* FULL_OFF, _DESKTOP or _EXCLUSIVE */
 void fullscreen_set(int kind);              /* exclusive where it can be (not on Wayland), else the desktop's */
+void pacing_changed(void);                  /* mvc2.cfg's rate, vsync and vrr, at once */
+int vsync_now(void);                        /* vsync as it is: 1 on, 0 off, -1 not set */
+int vrr_now(void);                          /* the pacing's VRR: 1 on, 0 off (locked), -1 not known or not used */
 void menu_draw(uint32_t* frame, int w, int h);
+void menu_mouse_event(SDL_Event* e);        /* main_sdl.c: a mouse event's place in the picture's 640 by 480 */
+/* main_sdl.c: a one-time job's screen (start.c's disc unpack), with a bar; job its box's name */
+void sdl_progress(const char* job, const char* text, uint32_t done, uint32_t total);
 void page_show(const uint32_t* pixels);     /* main_sdl.c: a screen of the front end's own, RD_WIDTH by RD_HEIGHT */
 int page_window_event(const SDL_Event* e);  /* the window's keys and changes on such a screen: 1 when it took one */
 int sdl_audio_outputs(void);                /* sdl_audio.c: the outputs, listed again */

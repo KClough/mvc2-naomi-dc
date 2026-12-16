@@ -28,6 +28,9 @@
 #endif
 #include "input_sdl.h"
 #include "menu_sdl.h"
+#include "menu_font.h"
+#include "menu_look.h"
+#include "update_check.h"
 #include "test_mode.h"
 #include "hunt.h"
 #ifdef MVC2_NETPLAY
@@ -597,6 +600,38 @@ static void watch_vsync(void) {
     }
 }
 #endif
+
+/* the menu's RATE, VSYNC and VRR, at once: mvc2.cfg's rate (not netplay's, nor a test run's), then vsync and the
+   pacing judged again */
+void pacing_changed(void) {
+    if (frame_rate > 0 && !netting()) {
+        frame_rate = config_rate();
+        snd_set_rate(frame_rate);
+    }
+#ifdef MVC2_SDL3
+    if (renderer != NULL) {
+        vsync_trial = VSYNC_TRUSTED;
+        vsync_on = -1;
+        set_vsync();
+    }
+#endif
+}
+
+int vsync_now(void) {
+#ifdef MVC2_SDL3
+    return vsync_on;
+#else
+    return 1;
+#endif
+}
+
+int vrr_now(void) {
+#ifdef MVC2_SDL3
+    return sync_mode == SYNC_VRR ? 1 : sync_mode == SYNC_LOCKED ? 0 : -1;
+#else
+    return -1;
+#endif
+}
 
 static int scaling;     /* 0 aspect, 1 integer, 2 stretch */
 static int scale_given; /* by mvc2.cfg or F10, else set_scaling's choice */
@@ -1465,7 +1500,54 @@ static void present_over(void (*draw)(uint32_t* frame, int w, int h), uint32_t c
 }
 
 static void present_menu(void) {
-    present_over(menu_draw, 0xF0000000u);     /* a sixteenth shows, as menu_draw darkens it */
+    present_over(menu_draw, LOOK_CLEAR);      /* a sixteenth shows, as menu_draw darkens and tints it */
+}
+
+void menu_mouse_event(SDL_Event* e) {
+#ifdef MVC2_SDL3
+    SDL_ConvertEventToRenderCoordinates(renderer, e);
+#else
+    (void)e;    /* SDL2 gives it in the logical size already */
+#endif
+}
+
+/* a long one-time job's screen (start.c): a box with its text, a bar and how far it is. Drawn at most about twenty
+   times a second, with no pacing; the window keeps answering meanwhile. None in a test run */
+void sdl_progress(const char* job, const char* text, uint32_t done, uint32_t total) {
+    enum { X0 = 60, Y0 = 140, X1 = RD_WIDTH - 60, Y1 = 340, BAR_X0 = X0 + 20, BAR_X1 = X1 - 20 };
+    static Uint64 drawn;
+    Uint64 now = SDL_GetTicks();
+    unsigned pct = total > 0 ? (unsigned)((uint64_t)done * 100 / total) : 0;
+    int y = Y0 + 26, by;
+    char line[64];
+    SDL_PumpEvents();
+    if (window == NULL || screen == NULL || test_run || (done > 0 && done < total && now - drawn < 50)) {
+        return;
+    }
+    drawn = now;
+    look_fill(frame, RD_WIDTH, RD_HEIGHT, 0, 0, RD_WIDTH - 1, RD_HEIGHT - 1, LOOK_TINT & 0xFFFFFFu, 255);
+    look_box(frame, RD_WIDTH, RD_HEIGHT, X0, Y0, X1, Y1, LOOK_GAME, job);
+    while (*text != 0) {    /* broken at spaces, to the box's width */
+        int n = (int)strlen(text), most = (X1 - X0 - 40) / 12;
+        if (n > most) {
+            for (n = most; n > 0 && text[n] != ' '; n--) {
+            }
+            n = n > 0 ? n : most;
+        }
+        snprintf(line, sizeof line, "%.*s", n, text);
+        menu_text(frame, RD_WIDTH, RD_HEIGHT, X0 + 20, y, line, LOOK_LABEL, 2);
+        text += n;
+        text += *text == ' ';
+        y += 22;
+    }
+    by = Y1 - 76;
+    look_fill(frame, RD_WIDTH, RD_HEIGHT, BAR_X0, by, BAR_X1, by + 18, LOOK_GAME & 0xFFFFFFu, 48);
+    look_fill(frame, RD_WIDTH, RD_HEIGHT, BAR_X0, by, BAR_X0 + (BAR_X1 - BAR_X0) * (int)(pct > 100 ? 100 : pct) / 100,
+              by + 18, LOOK_GAME & 0xFFFFFFu, 255);
+    snprintf(line, sizeof line, "%u OF 100", pct);     /* the game's font has no percent sign */
+    menu_text(frame, RD_WIDTH, RD_HEIGHT, (RD_WIDTH - (int)strlen(line) * 12) / 2, by + 30, line, LOOK_VALUE, 2);
+    menu_text(frame, RD_WIDTH, RD_HEIGHT, (RD_WIDTH - 27 * 6) / 2, Y1 - 14, "PLEASE DON'T CLOSE THE GAME", LOOK_WORD, 1);
+    page_show(frame);
 }
 
 static void present_paused(void) {
@@ -1659,6 +1741,8 @@ int main(int argc, char** argv) {
     host_keep_start();
     rd_begin_frame();
     state_test_on();
+    update_tidy();
+    update_start();
 #ifdef MVC2_NETPLAY
     if (!net_connect(window, net_ui)) {
         if (!net_ui || net_quit_asked()) {
@@ -1750,6 +1834,14 @@ int main(int argc, char** argv) {
             if (e.type == SDL_EVENT_KEY_DOWN && key_sym(&e) == SDLK_F9 && !e.key.repeat) {
                 switch_req = 1;
             }
+        }
+        if (!test_run && !netting() && !menu_active() && update_note_due()) {
+            /* a newer release: UPDATE NOW, LATER or DON'T REMIND ME; MVC2_UPDATE_NOW=1 (tests) picks the first */
+            menu_open_update(getenv("MVC2_UPDATE_NOW") != NULL && atoi(getenv("MVC2_UPDATE_NOW")) != 0);
+        }
+        if (update_status(NULL, NULL) == UPDATE_READY) {
+            quit = 1;   /* the new one is in: this one closes as ever, saves and all, then starts it */
+            continue;
         }
         switch (menu_take_ask()) {
         case MENU_ASK_TEST:
@@ -1917,6 +2009,7 @@ int main(int argc, char** argv) {
         close_renderer();
     }
     SDL_Quit();
+    update_relaunch(argv);
 #ifdef MVC2_NETPLAY
     net_relaunch_go(argv);
 #endif

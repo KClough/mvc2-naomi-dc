@@ -14,7 +14,7 @@
   - an `.iso` of track 3, or track 3's `.bin` on its own;
   - or the files already extracted (`1ST_READ.BIN` and the rest).
 
-  The first start unpacks an image's files into `disc` (210 MB). You can delete the image after.
+  The first start unpacks an image's files into `disc` (210 MB), with a progress bar. You can delete the image after.
 
 You can use other folders by setting `arcade = ...` and `dc = ...` in `mvc2.cfg`, or on the command line
 (`mvc2 --dc D:\games\mvc2-disc`). If it finds both versions, it asks which to play, once. If something's missing, it
@@ -33,10 +33,18 @@ tells you what and where. Put it there and press Enter.
 
 5 is coin, 9 is service.
 
-- **F1** (or Back with the right shoulder held, or both sticks clicked in): the menu, on three pages (Tab or a shoulder button turns the page).
-  CONTROLS: Enter sets a control from the next key or button you press, Delete puts back its default. SETTINGS: the
-  renderer, picture, sprites, HUD, full screen, the sound, UNLOCK ALL, REGION, the test menu and a restart (UNLOCK
-  ALL and REGION wait for one, so they have a `*`). NETPLAY: see Netplay below. Escape closes.
+- **F1** (or Back with the right shoulder held, or both sticks clicked in): the menu, on four pages (Tab or a shoulder button turns the page).
+  The mouse works too: click a tab or a row, click a value to change it (the `<` goes back, a right click too), or
+  turn the wheel over it. Escape closes.
+  - CONTROLS: press Enter on a control, then press the key or button you want for it, and then for each control
+    below it in turn, down to COIN. F2 skips one, Escape or F1 finishes. On a pad, hold Back until the row says
+    SKIP, or Start until it says FINISH, and let go (a quick press sets them like any other button). Delete puts a
+    control back to its default.
+  - SETTINGS: the sound, UNLOCK ALL, REGION, the test menu, a restart and REMIND ME (UNLOCK ALL and REGION wait for
+    a restart, so they have a `*`).
+  - DISPLAY: the renderer, picture, sprites, HUD and full screen, and the game's speed (RATE), VSYNC and VRR, all
+    working right away.
+  - NETPLAY: see Netplay below.
 - **F2:** the arcade's test menu, with its game data and settings (difficulty, timer, free play and so on). Arrows
   choose, Enter sets, Escape goes back. SAVE & EXIT keeps them for the next game.
 - **F3:** frame times.
@@ -136,9 +144,10 @@ The timer, gauges, words and menus:
   - With variable refresh (G-Sync, FreeSync) on, the display follows the game's frame rate (`rate`). Without it,
     each frame is shown for the same number of refreshes, with the game running a hair faster (60.02 at 240 Hz) so
     none is shown longer. `vrr = auto` asks NVIDIA's driver. On other cards, set `vrr = off` for a display without
-    variable refresh (or with it turned off), and `on` for one with it.
+    variable refresh (or with it turned off), and `on` for one with it. F1's VRR sets it too.
 - **F11** or **Alt+Enter** toggles full screen, using the kind you picked last (saved as `fullscreen_kind`).
-- **Speed:** `rate` in `mvc2.cfg`: `arcade`, `arcade15`, `dc` (the default) or a number from 57 to 61. See
+- **Speed:** F1's RATE, or `rate` in `mvc2.cfg`: `arcade`, `arcade15`, `dc` (the default) or a number from 57 to
+  61. It can't be changed during netplay. See
   [As the arcade](#as-the-arcade) below.
 - **Sound output:** F1's OUTPUT, or `audio_device`, by name. On Windows the game shares the output by default; MODE
   (`audio_exclusive = on`) takes it for the game alone, for the least delay. See [As the arcade](#as-the-arcade).
@@ -300,6 +309,26 @@ or waits on a late packet counts in the next frame instead of being lost.
 `net_delay = 1`). On a wired LAN the inputs arrive within a few milliseconds, so nothing is ever replayed, and a late
 packet holds both screens for a frame rather than redrawing something both players already saw. `net_delay = 0` adds
 no latency on top of the board's own, but makes each frame wait for the other side's input.
+
+## Updates
+
+On PC and Linux, the game checks GitHub once a day for a newer release. If there is one, it asks when the game
+starts: UPDATE NOW, LATER, or DON'T REMIND ME. F1 also shows it at the top right on every tab, with UPDATE NOW,
+whatever you picked. Press up from a tab's top row to reach it, or click it.
+
+UPDATE NOW downloads the release, checks its signature, installs it over this copy, and restarts the game. Your
+settings, saves, ROMs and disc stay as they are. If anything goes wrong, nothing is changed. The signature is made
+with a key that only the maintainer holds, not GitHub, so a package changed on GitHub after it was signed won't
+install.
+
+The game can't update itself in a folder it can't write to, or on Linux when it isn't run from its AppImage. Then
+UPDATE NOW offers the releases page instead.
+
+- F1's REMIND ME (or `update_remind = off` in `mvc2.cfg`) turns off the question at the start. F1 still shows a new
+  release.
+- `update_check = off` stops the daily check altogether. The check asks GitHub over HTTPS, so GitHub sees your IP
+  address, as with any web page. Its answer is kept in `update_check.txt` beside the executable. On Linux it uses the
+  system's libcurl (`libcurl.so.4`); without it there's no check.
 
 ## Sound
 
