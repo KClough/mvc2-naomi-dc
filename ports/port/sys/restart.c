@@ -65,9 +65,13 @@ void* host_keep_block(size_t size) {
 }
 
 void (*host_restart_hook)(int after);
+void (*host_stop_hook)(void);
 
 void host_restart(void) {
     int i;
+    if (host_stop_hook != NULL) {
+        host_stop_hook();
+    }
     board_stop();
     if (host_restart_hook != NULL) {
         host_restart_hook(0);
