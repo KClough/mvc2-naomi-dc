@@ -167,8 +167,8 @@ A two-player fight picks its stage at random.
 
 ## Shared state: the game's global variables
 
-Most of the game's state lives in a few big structs. They're defined in the headers that `include/player.h` includes
-(`pl_work.h`, `system.h`, `vs_sys.h`, `scr.h`) and listed in `include/work.h`:
+Most of the game's state lives in a few big structs. They're defined in `pl_work.h`, `system.h`, `vs_sys.h` and
+`scr.h`, and listed in `include/work.h`:
 
 - **`SystemWork`**, a `SYSTEM_WORK`, always used through the pointer `Sys`. It has the scene numbers above, the general
   timers `cnt_0` to `cnt_3`, who is playing (`play_side`, a bit per side), `vs_flag` (two humans), `stage_cnt` (which
