@@ -1470,6 +1470,7 @@ static int test_key(const SDL_Event* e) {
     return 0;
 }
 
+/* with F1's screen over it when that's open */
 static void present_test(void) {
     static uint32_t shown[RD_WIDTH * RD_HEIGHT];
     const TEST_SCREEN* s = test_mode_screen();
@@ -1484,6 +1485,9 @@ static void present_test(void) {
                 menu_text(shown, RD_WIDTH, RD_HEIGHT, x * 16 + 3, y * 16 + 1, c, 0xFF000000u | s->color[y][x], 2);
             }
         }
+    }
+    if (menu_active()) {
+        menu_draw(shown, RD_WIDTH, RD_HEIGHT);
     }
     SDL_UpdateTexture(screen, NULL, shown, RD_WIDTH * 4);
     show(screen);
@@ -1520,7 +1524,7 @@ static void present_menu(void) {
 
 void menu_mouse_event(SDL_Event* e) {
 #ifdef MVC2_SDL3
-    if (gpu && gpu_one_to_one && gpu_screen != NULL) {
+    if (gpu && gpu_one_to_one && gpu_screen != NULL && !test_open) {
         /* the frame shown pixel for pixel in the middle (show_over), not in the 640 by 480 box: placed by it */
         int ow, oh;
         float *x = &e->motion.x, *y = &e->motion.y;
@@ -1825,7 +1829,11 @@ int main(int argc, char** argv) {
                 continue;
             }
             if (test_open && e.type != SDL_EVENT_QUIT) {
-                int r = test_mode_keys(test_key(&e));
+                int r;
+                if (menu_event(&e) || menu_active()) {
+                    continue;
+                }
+                r = test_mode_keys(test_key(&e));
                 if (r != TM_OPEN) {
                     test_open = 0;
                     restart_req = r == TM_RESTART;
@@ -1877,10 +1885,13 @@ int main(int argc, char** argv) {
         }
         switch (menu_take_ask()) {
         case MENU_ASK_TEST:
-            test_mode_open("ENTER", "ESC");
-            test_open = 1;
+            if (!test_open) {       /* else back to it as it was left */
+                test_mode_open("ENTER", "ESC");
+                test_open = 1;
+            }
             break;
         case MENU_ASK_RESTART:
+            test_open = 0;
             restart_req = 1;
             paused = 0;
             break;
