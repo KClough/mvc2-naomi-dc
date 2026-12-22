@@ -79,6 +79,8 @@ vsync only lines each frame up with a refresh. `rate` in `mvc2.cfg` changes the 
 - `arcade15`: 59.01 fps, the board at 15 kHz.
 - or any number from 57 to 61.
 
+`dc_rate` is the Dreamcast version's own, so each can keep its speed. Without it, both play at `rate`.
+
 If vsync would slow the game down (the display is slower than the rate), it gets turned off and the log says so.
 `vsync = on` or `off` decides it yourself (F1's RATE and VSYNC set both too). For tests, `MVC2_FPS=n` sets any rate and `MVC2_FPS=0` runs flat out.
 

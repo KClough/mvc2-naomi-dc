@@ -147,7 +147,8 @@ The timer, gauges, words and menus:
     variable refresh (or with it turned off), and `on` for one with it. F1's VRR sets it too.
 - **F11** or **Alt+Enter** toggles full screen, using the kind you picked last (saved as `fullscreen_kind`).
 - **Speed:** F1's RATE, or `rate` in `mvc2.cfg`: `arcade`, `arcade15`, `dc` (the default) or a number from 57 to
-  61. It can't be changed during netplay. See
+  61. The Dreamcast version has its own, `dc_rate`, which F1's RATE sets there; until it's set, it plays at `rate`
+  too. It can't be changed during netplay. See
   [As the arcade](#as-the-arcade) below.
 - **Sound output:** F1's OUTPUT, or `audio_device`, by name. On Windows the game shares the output by default; MODE
   (`audio_exclusive = on`) takes it for the game alone, for the least delay. See [As the arcade](#as-the-arcade).

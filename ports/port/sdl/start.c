@@ -56,6 +56,8 @@ static const int built[MODES] = {
 #endif
 };
 
+static int mode = -1;
+
 #define CONFIG_KEYS 64
 static struct {
     char key[32];
@@ -217,11 +219,21 @@ const char* config_get(const char* key) {
 }
 
 /* rate: arcade (the board at 31 kHz: 852 by 530 at 27 MHz), arcade15 (at 15 kHz: 852 by 537 interlaced at 13.5 MHz,
-   a frame each field), dc (858 by 525 at 27 MHz, the default) or 57 to 61; MVC2_FPS, for a test, any (0 as fast as
-   it goes) */
+   a frame each field), dc (858 by 525 at 27 MHz, the default) or 57 to 61. The Dreamcast's own is dc_rate; without
+   one it plays at rate too */
+const char* config_rate_word(void) {
+    const char* dc = mode == DC ? config_get("dc_rate") : NULL;
+    return dc != NULL ? dc : config_get("rate");
+}
+
+void config_rate_set(const char* value) {
+    config_set(mode == DC ? "dc_rate" : "rate", value);
+}
+
+/* MVC2_FPS, for a test, is any (0 as fast as it goes) */
 double config_rate(void) {
     const char* fps = getenv("MVC2_FPS");
-    const char* r = config_get("rate");
+    const char* r = config_rate_word();
     double hz;
     if (fps != NULL) {
         return atof(fps);
@@ -379,7 +391,6 @@ static int ask(const char* const path[MODES]) {
 #endif
 }
 
-static int mode = -1;
 static int own_mode = -1;   /* netplay: this side's own, while the other side's version is played */
 static const char* path[MODES];
 static int found[MODES];
