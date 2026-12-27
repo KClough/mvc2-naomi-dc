@@ -58,6 +58,75 @@ void input_defaults(int pl, int action) {
     }
 }
 
+#ifdef PORT_RGDS
+/* the RG DS Plus's BACK button: BTN_Z alone on a device of its own, which SDL takes for no controller. Pressed, it's F1:
+   the menu, or a step back in it. The thread sleeps in read() until then. */
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/input.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+
+static int back_open(void) {
+    int i;
+    for (i = 0; i < 32; i++) {
+        unsigned char keys[KEY_MAX / 8 + 1] = { 0 };
+        char path[32];
+        int fd;
+        snprintf(path, sizeof path, "/dev/input/event%d", i);
+        fd = open(path, O_RDONLY | O_CLOEXEC);
+        if (fd < 0) {
+            continue;
+        }
+        if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys) >= 0 && (keys[BTN_Z / 8] >> BTN_Z % 8 & 1) &&
+            !(keys[BTN_SOUTH / 8] >> BTN_SOUTH % 8 & 1)) {
+            return fd;
+        }
+        close(fd);
+    }
+    return -1;
+}
+
+static int SDLCALL back_thread(void* arg) {
+    int fd = (int)(intptr_t)arg;
+    struct input_event k;
+    for (;;) {
+        ssize_t n = read(fd, &k, sizeof k);
+        if (n < 0 && errno == EINTR) {
+            continue;
+        }
+        if (n != (ssize_t)sizeof k) {
+            break;
+        }
+        if (k.type == EV_KEY && k.code == BTN_Z && k.value == 1) {
+            SDL_Event e;
+            SDL_zero(e);
+            e.type = SDL_EVENT_KEY_DOWN;
+            e.key.scancode = SDL_SCANCODE_F1;
+            e.key.key = SDLK_F1;
+            e.key.down = true;
+            SDL_PushEvent(&e);
+        }
+    }
+    close(fd);
+    return 0;
+}
+
+static void back_init(void) {
+    static int begun;
+    int fd;
+    if (begun) {
+        return;
+    }
+    begun = 1;
+    fd = back_open();
+    host_log(fd >= 0 ? "BACK button: the menu" : "BACK button: not found");
+    if (fd >= 0) {
+        SDL_DetachThread(SDL_CreateThread(back_thread, "back", (void*)(intptr_t)fd));
+    }
+}
+#endif
+
 void input_init(void) {
     int pl, a;
     for (pl = 0; pl < 2; pl++) {
@@ -68,6 +137,9 @@ void input_init(void) {
     /* layouts SDL lacks */
     SDL_AddGamepadMappingsFromFile(host_save_path("gamecontrollerdb.txt"));
     input_load();
+#ifdef PORT_RGDS
+    back_init();
+#endif
 }
 
 /* key:NAME, pad:BUTTON, or pad:AXIS+ or - */
@@ -211,6 +283,15 @@ static void pad_log(const char* what, SDL_Gamepad* pad, int player) {
 
 void input_event(const SDL_Event* e) {
     int i;
+#ifdef PORT_RGDS
+    /* the handheld has no keyboard: Select + Start quits */
+    if (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && (i = input_pad_player(e->gbutton.which)) >= 0 &&
+        SDL_GetGamepadButton(pads[i], SDL_GAMEPAD_BUTTON_BACK) && SDL_GetGamepadButton(pads[i], SDL_GAMEPAD_BUTTON_START)) {
+        SDL_Event quit = { SDL_EVENT_QUIT };
+        host_log("pad: Select + Start, quitting");
+        SDL_PushEvent(&quit);
+    }
+#endif
     if (e->type == SDL_EVENT_GAMEPAD_ADDED) {
         SDL_JoystickID id = pad_added_id(e);
         for (i = 0; i < 2; i++) {
@@ -254,11 +335,16 @@ int input_pad_player(SDL_JoystickID id) {
 }
 
 int input_menu_combo(int pl) {
+#ifdef PORT_RGDS
+    (void)pl;       /* the BACK button instead: back_thread */
+    return 0;
+#else
     return pads[pl] != NULL &&
            ((SDL_GetGamepadButton(pads[pl], SDL_GAMEPAD_BUTTON_BACK) &&
              SDL_GetGamepadButton(pads[pl], SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) ||
             (SDL_GetGamepadButton(pads[pl], SDL_GAMEPAD_BUTTON_LEFT_STICK) &&
              SDL_GetGamepadButton(pads[pl], SDL_GAMEPAD_BUTTON_RIGHT_STICK)));
+#endif
 }
 
 int input_held(int pl, const BINDING* b) {

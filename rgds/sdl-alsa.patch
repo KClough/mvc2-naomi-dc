@@ -1,0 +1,33 @@
+--- a/src/audio/alsa/SDL_alsa_audio.c
++++ b/src/audio/alsa/SDL_alsa_audio.c
+@@ -361,6 +361,10 @@
+ static int RecoverALSADevice(snd_pcm_t *pcm, int errnum)
+ {
+     const snd_pcm_state_t prerecovery = ALSA_snd_pcm_state(pcm);
++    if (prerecovery == SND_PCM_STATE_XRUN && SDL_getenv("SDL_ALSA_XRUN_LOG")) {  // CVS2-RGDS: tests
++        static int xruns;
++        SDL_Log("alsa: underrun %d at %u ms", ++xruns, (unsigned)SDL_GetTicks());
++    }
+     const int status = ALSA_snd_pcm_recover(pcm, errnum, 0);  // !!! FIXME: third parameter is non-zero to prevent libasound from printing error messages. Should we do that?
+     if (status == 0) {
+         const snd_pcm_state_t postrecovery = ALSA_snd_pcm_state(pcm);
+@@ -1015,6 +1019,9 @@
+         }
+         // let alsa approximate the audio rate
+         ctx->rate = ctx->device->spec.freq;
++        if (SDL_getenv("SDL_ALSA_RATE")) {  // CVS2-RGDS: the RG DS Plus's speaker takes 44100 Hz but plays it at 48000
++            ctx->rate = (unsigned int)SDL_atoi(SDL_getenv("SDL_ALSA_RATE"));
++        }
+         status = ALSA_snd_pcm_hw_params_set_rate_near(ctx->device->hidden->pcm, ctx->hwparams, &(ctx->rate), NULL);
+         if (status < 0) {
+             SDL_SetError("ALSA: Couldn't set audio frequency: %s", ALSA_snd_strerror(status));
+@@ -1029,6 +1036,9 @@
+         }
+         // let approximate the minimum number of periods per buffer (we target a double buffer)
+         ctx->periods = 2;
++        if (SDL_getenv("SDL_ALSA_PERIODS")) {  // CVS2-RGDS: a deeper buffer
++            ctx->periods = (unsigned int)SDL_clamp(SDL_atoi(SDL_getenv("SDL_ALSA_PERIODS")), 2, 16);
++        }
+         status = ALSA_snd_pcm_hw_params_set_periods_min(ctx->device->hidden->pcm, ctx->hwparams, &(ctx->periods), NULL);
+         if (status < 0) {
+             SDL_SetError("ALSA: Couldn't set the minimum number of periods per buffer: %s", ALSA_snd_strerror(status));
