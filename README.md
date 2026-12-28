@@ -1,3 +1,9 @@
+> **This fork adds a build for the Anbernic RG DS Plus running BananaOS.** How to install and play it:
+> [rgds/README.md](rgds/README.md). Downloads: [Releases](https://github.com/KClough/mvc2-naomi-dc/releases).
+>
+> Everything below is from [gibletto's project](https://github.com/gibletto/mvc2-naomi-dc), which this is built on. For any other system, use the
+> releases there.
+
 # Marvel vs. Capcom 2 - NAOMI and Dreamcast program source
 
 **AI Disclosure**:
