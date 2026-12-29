@@ -11,6 +11,8 @@ export SDL_VIDEO_DISPLAY_PRIORITY="${BANANA_TOP:-DSI-2}"
 export SDL_ALSA_RATE=48000
 # this build's own 32-bit libraries: BananaOS has none
 export LIBGL_DRIVERS_PATH="$DIR/rt/dri" GBM_BACKENDS_PATH="$DIR/rt/gbm" __EGL_VENDOR_LIBRARY_FILENAMES="$DIR/rt/50_mesa.json"
+# plain textures: with the driver's compressed ones (AFBC) every small sprite tile cost a GPU job, and frames came late
+export PAN_MESA_DEBUG=noafbc
 export MESA_SHADER_CACHE_DIR="$DIR/cache" RGDS_SAY_PADS="$DIR/gamecontrollerdb.txt"
 unset LD_LIBRARY_PATH LD_PRELOAD
 say() { "$DIR/rgds-say" --wait --yes "Back" --no "" "$@" 2>>"$DIR/log.txt"; }

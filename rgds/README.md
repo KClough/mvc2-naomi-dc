@@ -43,13 +43,15 @@ Select = coin (arcade), Start = start, Back = the port's menu, Select + Start = 
 - Select + Start quits, since the handheld has no keyboard (same file).
 - Pictures are drawn by a second thread (`ports/port/render/rd_gl1_rec.h`, `ports/port/sdl/gl_sdl.c`), up to one picture later
   on the screen; one core alone was too slow on some screens. `threads = no` in the .cfg turns it off.
+- That thread tells the driver which vertices each draw uses (`glDrawRangeElements`), and the launcher turns off the driver's
+  texture compression (`PAN_MESA_DEBUG=noafbc`). Each small sprite tile was slow without that, and a new pose has dozens.
 - SDL 3.4.22 is built with `sdl-alsa.patch`: the speaker accepts 44100 Hz but plays it at 48000, which made the sound 9 %
   fast and full of gaps. The launcher asks for 48000 (`SDL_ALSA_RATE`).
 - The game is a 32-bit program and BananaOS has no 32-bit libraries, so `rt/` carries them (Debian 13's glibc, Mesa and
   ALSA). Only Mesa is changed: `mesa-tiler-patch.py` gives this GPU finer tiler bins, as newer Mesa does. `rt/SOURCES.txt` lists the packages and their sources, `rt/licenses/` their licences.
 
-It draws at 640x480, scaled to 1024x768. Measured with the arcade version: character select and versus screens at
-60.0 pictures a second, fights at 59.8.
+It draws at 640x480, scaled to 1024x768. Measured with the arcade version: character select, versus screens and
+fights at about 59.9 pictures a second of 59.94, with no late picture in a 53-second fight.
 
 ## Build
 

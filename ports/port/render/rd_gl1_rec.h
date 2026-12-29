@@ -30,6 +30,7 @@ static GLuint rec_vbo[2];
 static void(GLCALL* rec_GenBuffers)(GLsizei, GLuint*);
 static void(GLCALL* rec_BindBuffer)(GLenum, GLuint);
 static void(GLCALL* rec_BufferData)(GLenum, ptrdiff_t, const void*, GLenum);
+static void(GLCALL* rec_DrawRange)(GLenum, GLuint, GLuint, GLsizei, GLenum, const void*);
 
 #define REC_SAVED(ret, name, args) static ret(GLCALL* real_##name) args;
 GL_FUNCS(REC_SAVED)
@@ -251,8 +252,9 @@ static void GLCALL rec_DrawElements(GLenum mode, GLsizei n, GLenum type, const v
         to[i] = (GLushort)(ix_from[i] - lo + at);
     }
     {
-        uint32_t* p = rec_put(R_ELEMENTS, 3);
+        uint32_t* p = rec_put(R_ELEMENTS, 5);
         p[0] = mode, p[1] = (uint32_t)n, p[2] = (uint32_t)rec->nidx;
+        p[3] = (uint32_t)at, p[4] = (uint32_t)(at + hi - lo);
     }
     rec->nidx += n;
 }
@@ -285,6 +287,7 @@ int rd_gl1_can_record(void) {
         rec_GenBuffers = (void(GLCALL*)(GLsizei, GLuint*))gl_proc("glGenBuffers");
         rec_BindBuffer = (void(GLCALL*)(GLenum, GLuint))gl_proc("glBindBuffer");
         rec_BufferData = (void(GLCALL*)(GLenum, ptrdiff_t, const void*, GLenum))gl_proc("glBufferData");
+        rec_DrawRange = (void(GLCALL*)(GLenum, GLuint, GLuint, GLsizei, GLenum, const void*))gl_proc("glDrawRangeElements");
     }
     return rec_GenBuffers != NULL && rec_BindBuffer != NULL && rec_BufferData != NULL;
 }
@@ -383,8 +386,13 @@ void rd_gl1_replay(int k) {
             break;
         }
         case R_ELEMENTS:
-            real_DrawElements(p[0], (GLsizei)p[1], GL_UNSIGNED_SHORT, BUF(p[2] * sizeof(GLushort)));
-            p += 3;
+            /* with the vertices' range: else Mesa's Panfrost reads the indices back out of the GPU's memory to find it */
+            if (rec_DrawRange != NULL) {
+                rec_DrawRange(p[0], p[3], p[4], (GLsizei)p[1], GL_UNSIGNED_SHORT, BUF(p[2] * sizeof(GLushort)));
+            } else {
+                real_DrawElements(p[0], (GLsizei)p[1], GL_UNSIGNED_SHORT, BUF(p[2] * sizeof(GLushort)));
+            }
+            p += 5;
             break;
         case R_ARRAYS: real_DrawArrays(p[0], (GLint)p[1], (GLsizei)p[2]); p += 3; break;
         default: p = e; break;
