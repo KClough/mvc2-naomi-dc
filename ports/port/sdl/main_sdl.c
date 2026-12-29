@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "crt_gl.h"
 #include "frame_log.h"
 #include "sdl_front.h"
 #ifdef MVC2_SDL3
@@ -985,6 +986,9 @@ static void show_over(SDL_Texture* t, SDL_Texture* over) {
         set_scaling();
     } else {
         SDL_GetRenderLogicalPresentationRect(renderer, &r);
+#ifdef PORT_RGDS
+        if (!crt_draw(renderer, t, &r))
+#endif
         SDL_RenderTexture(renderer, t, NULL, NULL);
         if (over != NULL) {
             SDL_RenderTexture(renderer, over, NULL, NULL);
@@ -1465,6 +1469,9 @@ static int open_window(void) {
     const char* scale = config_get("scale");
     const char* r;
     int w, h, i, kind;
+#ifdef PORT_RGDS
+    crt_read();
+#endif
     keep_settings = getenv("MVC2_FRAMES") == NULL;
     if (!keep_settings) {
         full = NULL;

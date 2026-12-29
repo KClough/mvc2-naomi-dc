@@ -436,7 +436,7 @@ else()
     endif()
     if(MVC2_SDL3)
         # OpenGL's fixed function (the MiSTer's rd_gl1), where SDL_GPU has neither Vulkan nor Direct3D 12
-        list(APPEND FRONT_SOURCES ${PORT}/sdl/gl_sdl.c ${PORT}/render/rd_gl1.c ${PORT}/render/rd_gl1_tex.c)
+        list(APPEND FRONT_SOURCES ${PORT}/sdl/gl_sdl.c ${PORT}/sdl/crt_gl.c ${PORT}/render/rd_gl1.c ${PORT}/render/rd_gl1_tex.c)
         if(WIN32)
             list(APPEND FRONT_SOURCES ${PORT}/sdl/wasapi_win32.c)   # the sound in WASAPI's exclusive mode
         endif()
