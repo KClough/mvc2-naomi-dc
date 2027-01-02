@@ -497,6 +497,12 @@ static void light_find(void) {
 }
 
 static float touch_w = W, touch_h = H;
+static int finger_x, finger_y;
+/* where the first finger was last: a new touch at that very place isn't told again */
+static int touch_was(int fd, int code) {
+    struct { uint32_t code; int32_t at[1]; } slot = { (uint32_t)code, { 0 } };
+    return ioctl(fd, EVIOCGMTSLOTS(sizeof slot), &slot) < 0 ? 0 : slot.at[0];
+}
 static void touch_open(void) {
     int i;
     for (i = 0; i < 32; i++) {
@@ -510,6 +516,7 @@ static void touch_open(void) {
             if (ioctl(fd, EVIOCGABS(ABS_MT_POSITION_X), &a) >= 0 && a.maximum > 1) touch_w = (float)((a.maximum + 1) / 2 * 2);
             if (ioctl(fd, EVIOCGABS(ABS_MT_POSITION_Y), &a) >= 0 && a.maximum > 1) touch_h = (float)((a.maximum + 1) / 2 * 2);
             ioctl(fd, EVIOCGRAB, 1);    /* ours alone: no mouse for the game's menu */
+            finger_x = touch_was(fd, ABS_MT_POSITION_X), finger_y = touch_was(fd, ABS_MT_POSITION_Y);
             touch = fd;
             return;
         }
@@ -519,16 +526,16 @@ static void touch_open(void) {
 
 /* the touches since the last look: 1 when one of them turns the page */
 static int touch_read(void) {
-    static int x, y, down;
+    static int down;
     struct input_event e;
     int r = 0;
     while (read(touch, &e, sizeof e) == (ssize_t)sizeof e) {
-        if (e.type == EV_ABS && e.code == ABS_MT_POSITION_X) x = e.value;
-        else if (e.type == EV_ABS && e.code == ABS_MT_POSITION_Y) y = e.value;
+        if (e.type == EV_ABS && e.code == ABS_MT_POSITION_X) finger_x = e.value;
+        else if (e.type == EV_ABS && e.code == ABS_MT_POSITION_Y) finger_y = e.value;
         else if (e.type == EV_ABS && e.code == ABS_MT_TRACKING_ID && e.value >= 0) down = 1;
         else if (e.type == EV_SYN && e.code == SYN_REPORT && down) {
             down = 0;
-            r |= on && touched((int)(x * W / touch_w), (int)(y * H / touch_h));
+            r |= on && touched((int)(finger_x * W / touch_w), (int)(finger_y * H / touch_h));
         }
     }
     return r;

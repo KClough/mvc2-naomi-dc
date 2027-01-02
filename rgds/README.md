@@ -35,7 +35,7 @@ copy what you want to keep first.
 
 ## Controls
 
-Select = coin (arcade), Start = start, Back = the port's menu. To quit: Back, then EXIT THE GAME.
+Select = coin (arcade), Start = start, Back = the port's menu. To quit: Back, R1 for SETTINGS, then EXIT THE GAME, its last line.
 
 ## What changed from gibletto's 1.1.3
 
