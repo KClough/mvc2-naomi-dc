@@ -3,10 +3,9 @@
  *
  * The game's thread only copies a few numbers after each frame (movelist_frame). A thread of its own, at a low priority,
  * draws a page when those change or the screen is touched, and shows it with one page flip; between changes it sleeps.
- * The moves are the game's own command tables (movelist_data.inc), the pictures in movelist.bin beside the program:
- * rgds/movelist makes all three from your own ROM, and none of them is part of this source.
+ * The moves are the game's own command tables (movelist_data.inc), the pictures made at the start (movelist_art.inc).
  */
-#if defined(MVC2_MOVELIST) || defined(MOVELIST_TEST)
+#if defined(PORT_RGDS) || defined(MOVELIST_TEST)
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE     /* pipe2 */
 #endif
@@ -16,11 +15,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 typedef struct { const char *name, *cmd, *note; unsigned char level, air, form; } ML_MOVE;
 typedef struct { int id; const char* name; const ML_MOVE* moves; int n; const char *type[3], *assist[3], *team[3]; } ML_CHAR;
 #include "movelist_data.inc"
-#include "movelist_gfx.inc"
 
 enum { W = 1024, H = 768, CHARS = sizeof ml_chars / sizeof ml_chars[0] };
 enum { M_LP, M_HP, M_A1, M_LK, M_HK, M_A2, M_START, MAPS };
@@ -32,10 +31,12 @@ typedef struct {
 } ML_STATE;
 
 static uint32_t page_px[W * H];
-static const uint8_t *g_frame, *g_sprites, *g_fonts, *g_big, *g_small;
-static int g_fonts_h, g_sprites_h;
+static const uint32_t* g_frame;
+static const uint8_t *g_sprites, *g_fonts, *g_big, *g_small;      /* no portraits found: the last two NULL */
 static ML_STATE st;
 static int view, page, pages = 1;
+
+#include "movelist_art.inc"
 
 /* ---- drawing ---- */
 
@@ -69,7 +70,7 @@ static int sprite(int n, int x, int y) {
 
 static void photo(const uint8_t* src, int w, int h, int x, int y, int dim) {
     int i, j;
-    for (j = 0; j < h; j++) {
+    for (j = 0; src && j < h; j++) {
         uint32_t* d = page_px + (y + j) * W + x;
         for (i = 0; i < w; i++, src += 3) {
             d[i] = dim ? (uint32_t)(src[0] / 3) << 16 | (src[1] / 3) << 8 | src[2] / 3 : (uint32_t)src[0] << 16 | src[1] << 8 | src[2];
@@ -212,7 +213,7 @@ static void row(int no, int k) {
     char t[48];
     if (!c) return;
     sprite(SP_ROW, x, y);
-    photo(g_small + face(c->id) * 60 * 60 * 3, 60, 60, x + 313, y + 3, st.out[k]);
+    photo(g_small ? g_small + face(c->id) * 60 * 60 * 3 : NULL, 60, 60, x + 313, y + 3, st.out[k]);
     text(FT_NAME3, x + 26, y + 16, upper(c->name));
     if (st.out[k]) { text(FT_TAG, x + 30, y + 53, "K.O."); return; }
     if (k == 0) { text(FT_TAG, x + 30, y + 53, "ON POINT"); return; }
@@ -232,7 +233,7 @@ static void draw(void) {
         page = 0, pages = 1;
         return;
     }
-    for (i = 0; i < W * H; i++) page_px[i] = (uint32_t)g_frame[i * 3] << 16 | g_frame[i * 3 + 1] << 8 | g_frame[i * 3 + 2];
+    memcpy(page_px, g_frame, sizeof page_px);
     if (c) {
         n = moves_of(c, st.form[view], list);
         mp = (n + 7) / 8;
@@ -241,7 +242,7 @@ static void draw(void) {
     page = page < 0 ? pages - 1 : page >= pages ? 0 : page;
     if (c) {
         const char* name = upper(c->name);
-        photo(g_big + face(c->id) * 108 * 136 * 3, 108, 136, 25, 11, st.out[view]);
+        photo(g_big ? g_big + face(c->id) * 108 * 136 * 3 : NULL, 108, 136, 25, 11, st.out[view]);
         sprite(view == 0 ? SP_FRAME : SP_FRAME_P, 20, 6);
         f = text_w(FT_NAME, name) <= 318 ? FT_NAME : text_w(FT_NAME2, name) <= 322 ? FT_NAME2 : FT_NAME3;
         text(f, 152, 64, name);
@@ -291,25 +292,8 @@ static int touched(int x, int y) {
     return 0;
 }
 
-static int load(const char* path) {
-    uint32_t h[7];
-    long size;
-    uint8_t* b;
-    FILE* f = fopen(path, "rb");
-    if (!f) return 0;
-    if (fread(h, 4, 7, f) != 7 || memcmp(h, "MVL1", 4) || h[1] > 4000 || h[2] > 8000 || h[3] != 58) { fclose(f); return 0; }
-    g_sprites_h = (int)h[1], g_fonts_h = (int)h[2];
-    size = W * H * 3 + W * 4l * (g_sprites_h + g_fonts_h) + 58l * (108 * 136 + 60 * 60) * 3;
-    b = malloc(size);
-    if (!b || fread(b, 1, size, f) != (size_t)size) { fclose(f); free(b); return 0; }
-    fclose(f);
-    g_frame = b, g_sprites = g_frame + W * H * 3, g_fonts = g_sprites + W * 4l * g_sprites_h;
-    g_big = g_fonts + W * 4l * g_fonts_h, g_small = g_big + 58l * 108 * 136 * 3;
-    return 1;
-}
-
 #ifdef MOVELIST_TEST
-/* movelist_test movelist.bin OUT: every page's width checked, a few pages written as PPM */
+/* movelist_test SELTEX-or-"-" OUT: every page's width checked, a few pages written as PPM */
 static void put(const char* dir, const char* n) {
     char p[300];
     FILE* f;
@@ -324,7 +308,13 @@ static void put(const char* dir, const char* n) {
 int main(int c, char** v) {
     static const ML_STATE a = { { 0x2c, 0x2a, 0x34 }, { 1, 0, 0 }, { 0 }, { 0 }, { 1, 0, 5, 3, 2, 7, 8 } };
     int i, j, k;
-    if (c < 3 || !load(v[1])) return 1;
+    static uint8_t pack[1700000];
+    FILE* f = c > 2 ? fopen(v[1], "rb") : NULL;
+    size_t size = f ? fread(pack, 1, sizeof pack, f) : 0;
+    clock_t t = clock();
+    if (c < 3 || !art_make(size ? pack : NULL, size)) return 1;
+    printf("made in %.0f ms, portraits %s\n", (clock() - t) * 1000.0 / CLOCKS_PER_SEC, g_big ? "yes" : "no");
+    if (c > 3) { f = fopen(v[3], "wb"); fwrite(g_sprites, W * 4, 452, f); fwrite(g_fonts, W * 4, 2254, f); fclose(f); }
     st = a;
     for (i = 0; i < CHARS; i++) {
         const ML_CHAR* m = &ml_chars[i];
@@ -381,6 +371,8 @@ static pthread_t thread;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static ML_STATE next_st;                /* under lock */
 static volatile int on = 1, leave, game_up;
+static uint8_t* pack;                   /* for the portraits; the list's thread frees it */
+static size_t pack_size;
 
 static int io(unsigned long req, void* arg) {
     int r;
@@ -543,9 +535,15 @@ static int touch_read(void) {
 }
 
 static void* run(void* arg) {
+    Uint64 t;
+    int i;
     (void)arg;
     setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 15);
-    if (!load("movelist.bin")) { host_log("move list: no movelist.bin"); return NULL; }
+    t = SDL_GetPerformanceCounter();
+    i = art_make(pack, pack_size);
+    free(pack), pack = NULL;
+    if (!i) { host_log("move list: no memory"); return NULL; }
+    host_log("move list: pictures made in %d ms, %s portraits", (int)((SDL_GetPerformanceCounter() - t) * 1000 / SDL_GetPerformanceFrequency()), g_big ? "with" : "no");
     while (!game_up && !leave) usleep(50000);      /* the game has its own screen and controller first */
     if (leave) return NULL;
     if (!find_panel()) { host_log("move list: no lower screen"); return NULL; }
@@ -662,6 +660,19 @@ void movelist_frame(void) {
     rouse();
 }
 
+/* the select screen's textures, still packed: on the arcade's ROM, or the Dreamcast's SELTEX.BIN. Read on the game's thread, before
+   its first frame, as the readers are the game's own */
+static void pack_read(void) {
+    enum { ARC_AT = 0x21E7C60, ARC_SIZE = 1592000 };
+    long n = ARC_SIZE;
+    pack = malloc(ARC_SIZE);
+    if (!pack) return;
+    if (board_program() == &dc_program) n = dc_gd_read_file("SELTEX.BIN", pack, ARC_SIZE);
+    else if (!naomi_rom_read(ARC_AT, pack, ARC_SIZE)) n = -1;
+    if (n > 0) { pack_size = (size_t)n; return; }
+    free(pack), pack = NULL;
+}
+
 /* SDL's window is up: its display device is shared, as only one program may drive the screens */
 void movelist_start(SDL_Window* w) {
     const char* c = config_get("move_list");
@@ -678,6 +689,7 @@ void movelist_start(SDL_Window* w) {
         for (i = 0; i < MAPS; i++) next_st.map[i] = (unsigned char)button_of(0, acts[i]);
     }
     leave = 0;
+    if (!g_frame) pack_read();
     running = pthread_create(&thread, NULL, run, NULL) == 0;
 }
 

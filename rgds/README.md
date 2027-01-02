@@ -46,6 +46,11 @@ Select = coin (arcade), Start = start, Back = the port's menu. To quit: Back, th
   texture compression (`PAN_MESA_DEBUG=noafbc`). Each small sprite tile was slow without that, and a new pose has dozens.
 - CRT LOOK, in the menu's DISPLAY page: scanlines and a light mask over the picture, off, light or strong. It starts off
   (`crt_look` in the .cfg; `ports/port/sdl/crt_gl.c`).
+- During a match the lower screen shows the commands of the fighter on point, with both partners and their assists
+  (`ports/port/sdl/movelist.c`). Touch turns its pages; Back > DISPLAY > MOVE LIST turns it off. The portraits are read from your own
+  game at each start, arcade or Dreamcast, so there is nothing to set up. The commands are the game's own tables in `src/`, made into
+  `movelist_data.inc` by `rgds/movelist/extract.py` and `gen.py`; the words for the assist types follow John Malone's FAQ of 2001/02.
+  Its letters are Anton and Liberation Sans, both under the SIL Open Font License (`rgds/movelist/font/`).
 - SDL 3.4.22 is built with `sdl-alsa.patch`: the speaker accepts 44100 Hz but plays it at 48000, which made the sound 9 %
   fast and full of gaps. The launcher asks for 48000 (`SDL_ALSA_RATE`).
 - The game is a 32-bit program and BananaOS has no 32-bit libraries, so `rt/` carries them (Debian 13's glibc, Mesa and
@@ -58,19 +63,6 @@ fights at about 59.9 pictures a second of 59.94, with no late picture in a 53-se
 
 You need Docker. Run `rgds/build.sh`; it writes the release zip in `rgds/out/`. The program only runs from
 `/roms/ports/mvc2-rgds`, because the path of its libraries is part of it.
-
-### With the move list on the lower screen
-
-During a match the lower screen can show the commands of the fighter on point, with both partners and their assists. Touch turns its pages, and
-Back > DISPLAY > MOVE LIST turns it off. The release zip doesn't have it, because its pictures come from the game: you make them
-from your own arcade set, on a Mac with Google Chrome and ImageMagick.
-
-1. Run `rgds/movelist/make.sh path/to/mvsc2.bin`. That is the file the game unpacks from `mvsc2.zip` at its first start, in `roms/mvsc2/`.
-2. Run `rgds/build.sh` and install the zip as above.
-3. Copy `rgds/out/movelist/movelist.bin` to `roms/ports/mvc2-rgds/` on the card, beside the program `mvc2`.
-
-Keep `movelist.bin` to yourself: it holds the game's portraits. The commands are read from the
-game's own tables in `src/`; the words for the assist types follow John Malone's FAQ of 2001/02.
 
 ## Licence
 

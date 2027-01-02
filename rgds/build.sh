@@ -11,6 +11,7 @@ S=out/stage/roms/ports; D=$S/mvc2-rgds
 cp "Marvel vs. Capcom 2 (RG DS Plus).sh" $S/
 cp launch.sh $D/; cp -R defaults $D/; cp gamecontrollerdb.txt $D/
 cp ../LICENSE $D/LICENSE; cp ../ports/NOTICE.md $D/NOTICE.md; cp README.md $D/README.md; cp SDL-LICENSE.txt $D/rt/licenses/SDL3.txt
+cp movelist/font/*-OFL.txt $D/rt/licenses/
 echo "$V" > $D/VERSION
 mkdir -p $D/roms/mvsc2 $D/disc
 printf 'The arcade set goes here: mvsc2.zip (MAME).\n' > "$D/roms/mvsc2/PUT YOUR ARCADE SET HERE.txt"

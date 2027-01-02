@@ -9,7 +9,7 @@
 #include <string.h>
 
 #include "crt_gl.h"
-#ifdef MVC2_MOVELIST
+#ifdef PORT_RGDS
 #include "movelist.h"
 #endif
 #include "frame_log.h"
@@ -2060,7 +2060,7 @@ int main(int argc, char** argv) {
 #ifdef MVC2_OSC
     osc_init();
 #endif
-#ifdef MVC2_MOVELIST
+#ifdef PORT_RGDS
     movelist_start(window);
 #endif
     while (!quit) {
@@ -2291,7 +2291,7 @@ int main(int argc, char** argv) {
             hunt_poked = 0;
             diag_at(DIAG_GAME);
             naomi_run_frame();
-#ifdef MVC2_MOVELIST
+#ifdef PORT_RGDS
             movelist_frame();
 #endif
             diag_at(DIAG_SOUND);
@@ -2345,7 +2345,7 @@ int main(int argc, char** argv) {
     snd_close();
     sdl_audio_close();
     host_stub_report();
-#ifdef MVC2_MOVELIST
+#ifdef PORT_RGDS
     movelist_stop();
 #endif
     if (gpu || glr) {
