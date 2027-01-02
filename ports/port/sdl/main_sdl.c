@@ -9,6 +9,9 @@
 #include <string.h>
 
 #include "crt_gl.h"
+#ifdef MVC2_MOVELIST
+#include "movelist.h"
+#endif
 #include "frame_log.h"
 #include "sdl_front.h"
 #ifdef MVC2_SDL3
@@ -2057,6 +2060,9 @@ int main(int argc, char** argv) {
 #ifdef MVC2_OSC
     osc_init();
 #endif
+#ifdef MVC2_MOVELIST
+    movelist_start(window);
+#endif
     while (!quit) {
         SDL_Event e;
         diag_turn();
@@ -2285,6 +2291,9 @@ int main(int argc, char** argv) {
             hunt_poked = 0;
             diag_at(DIAG_GAME);
             naomi_run_frame();
+#ifdef MVC2_MOVELIST
+            movelist_frame();
+#endif
             diag_at(DIAG_SOUND);
             sdl_audio_frame();
             state_test_after(&input);
@@ -2336,6 +2345,9 @@ int main(int argc, char** argv) {
     snd_close();
     sdl_audio_close();
     host_stub_report();
+#ifdef MVC2_MOVELIST
+    movelist_stop();
+#endif
     if (gpu || glr) {
         close_renderer();
     }

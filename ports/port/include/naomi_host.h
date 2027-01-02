@@ -57,6 +57,8 @@ typedef struct {
     uint8_t assist;             /* its assist type: 0 alpha, 1 beta, 2 gamma */
     uint8_t be_flag;            /* on the screen: on point, called in, or in a team hyper combo */
     uint8_t in_hyper;           /* in a hyper combo */
+    uint8_t form;               /* Zangief in his iron body, Sakura in her dark form: other commands */
+    uint8_t sp;                 /* the special move under way, as its pl_sp_type; 255 none */
     /* known before the fight too: */
     int8_t load_type, load_color;   /* the fighter and the colour picked */
     int8_t pl_color;            /* the colour it has, 0 to 5 */

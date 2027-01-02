@@ -1,6 +1,6 @@
 #!/bin/sh
 # Marvel vs. Capcom 2 for BananaOS on the RG DS Plus, on the top screen. Plays from your own disc or ROM set; says on the screen
-# where they go when there are none. Select = coin (arcade), Start, Back = the port's menu, Select+Start = quit
+# where they go when there are none. Select = coin (arcade), Start, Back = the port's menu, EXIT THE GAME in it = quit
 DIR=/roms/ports/mvc2-rgds
 cd "$DIR" || exit 1
 [ -f log.txt ] && mv -f log.txt log.old.txt

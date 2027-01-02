@@ -437,6 +437,12 @@ else()
     if(MVC2_SDL3)
         # OpenGL's fixed function (the MiSTer's rd_gl1), where SDL_GPU has neither Vulkan nor Direct3D 12
         list(APPEND FRONT_SOURCES ${PORT}/sdl/gl_sdl.c ${PORT}/sdl/crt_gl.c ${PORT}/render/rd_gl1.c ${PORT}/render/rd_gl1_tex.c)
+        # RG DS Plus: the command list on the lower screen. MVC2_MOVELIST is the folder with what rgds/movelist/make.sh made
+        if(MVC2_MOVELIST)
+            list(APPEND FRONT_SOURCES ${PORT}/sdl/movelist.c)
+            set_source_files_properties(${PORT}/sdl/movelist.c PROPERTIES INCLUDE_DIRECTORIES ${MVC2_MOVELIST})
+            set_property(SOURCE ${PORT}/sdl/movelist.c ${PORT}/sdl/main_sdl.c ${PORT}/sdl/menu_sdl.c APPEND PROPERTY COMPILE_DEFINITIONS MVC2_MOVELIST)
+        endif()
         if(WIN32)
             list(APPEND FRONT_SOURCES ${PORT}/sdl/wasapi_win32.c)   # the sound in WASAPI's exclusive mode
         endif()

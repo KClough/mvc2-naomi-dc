@@ -84,6 +84,8 @@ void host_fight( HOST_FIGHT *f )
 		p->team_no = w->team_no ;
 		p->assist = w->pl_personal ;
 		p->be_flag = w->be_flag != 0 ;
+		p->form = ( w->pl_type == 0x01 && w->armor_flag ) || ( w->pl_type == 0x22 && w->obj_flag ) ;
+		p->sp = w->be_flag && ( w->act_st == N_SUPER || w->act_st == N_SPECIAL ) ? w->pl_sp_type : 255 ;
 		p->in_hyper = w->be_flag && w->act_st == N_SUPER ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){

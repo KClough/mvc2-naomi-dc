@@ -283,15 +283,6 @@ static void pad_log(const char* what, SDL_Gamepad* pad, int player) {
 
 void input_event(const SDL_Event* e) {
     int i;
-#ifdef PORT_RGDS
-    /* the handheld has no keyboard: Select + Start quits */
-    if (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && (i = input_pad_player(e->gbutton.which)) >= 0 &&
-        SDL_GetGamepadButton(pads[i], SDL_GAMEPAD_BUTTON_BACK) && SDL_GetGamepadButton(pads[i], SDL_GAMEPAD_BUTTON_START)) {
-        SDL_Event quit = { SDL_EVENT_QUIT };
-        host_log("pad: Select + Start, quitting");
-        SDL_PushEvent(&quit);
-    }
-#endif
     if (e->type == SDL_EVENT_GAMEPAD_ADDED) {
         SDL_JoystickID id = pad_added_id(e);
         for (i = 0; i < 2; i++) {

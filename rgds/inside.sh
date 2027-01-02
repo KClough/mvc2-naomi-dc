@@ -18,8 +18,10 @@ if [ ! -e $W/ok ]; then
 fi
 unset PKG_CONFIG_LIBDIR || true
 cd /src/ports
+# the move list, when rgds/movelist/make.sh has made its parts
+L=; [ ! -s /src/rgds/out/movelist/movelist_gfx.inc ] || L=/src/rgds/out/movelist
 cmake -S . -B build-store -G Ninja -DCMAKE_TOOLCHAIN_FILE=$T -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$W \
-  -DCMAKE_FIND_ROOT_PATH=$W -DMVC2_DECOMP=/src -DMVC2_VERSION=1.1.3 -DCMAKE_C_FLAGS="-D_FILE_OFFSET_BITS=64 -DPORT_RGDS" \
+  -DCMAKE_FIND_ROOT_PATH=$W -DMVC2_DECOMP=/src -DMVC2_VERSION=1.1.3 -DMVC2_MOVELIST=$L -DCMAKE_C_FLAGS="-D_FILE_OFFSET_BITS=64 -DPORT_RGDS" \
   -DCMAKE_CXX_FLAGS="-D_FILE_OFFSET_BITS=64" > /src/rgds/out/cmake.txt
 ninja -C build-store mvc2 | tail -1
 cp build-store/mvc2 "$D/"

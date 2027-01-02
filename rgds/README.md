@@ -35,12 +35,11 @@ copy what you want to keep first.
 
 ## Controls
 
-Select = coin (arcade), Start = start, Back = the port's menu, Select + Start = quit.
+Select = coin (arcade), Start = start, Back = the port's menu. To quit: Back, then EXIT THE GAME.
 
 ## What changed from gibletto's 1.1.3
 
 - The handheld's Back button opens and closes the port's menu, in place of Select + R1 and L3 + R3 (`ports/port/sdl/input_sdl.c`).
-- Select + Start quits, since the handheld has no keyboard (same file).
 - Pictures are drawn by a second thread (`ports/port/render/rd_gl1_rec.h`, `ports/port/sdl/gl_sdl.c`), up to one picture later
   on the screen; one core alone was too slow on some screens. `threads = no` in the .cfg turns it off.
 - That thread tells the driver which vertices each draw uses (`glDrawRangeElements`), and the launcher turns off the driver's
@@ -59,6 +58,19 @@ fights at about 59.9 pictures a second of 59.94, with no late picture in a 53-se
 
 You need Docker. Run `rgds/build.sh`; it writes the release zip in `rgds/out/`. The program only runs from
 `/roms/ports/mvc2-rgds`, because the path of its libraries is part of it.
+
+### With the move list on the lower screen
+
+During a match the lower screen can show the commands of the fighter on point, with both partners and their assists. Touch turns its pages, and
+Back > DISPLAY > MOVE LIST turns it off. The release zip doesn't have it, because its pictures come from the game: you make them
+from your own arcade set, on a Mac with Google Chrome and ImageMagick.
+
+1. Run `rgds/movelist/make.sh path/to/mvsc2.bin`. That is the file the game unpacks from `mvsc2.zip` at its first start, in `roms/mvsc2/`.
+2. Run `rgds/build.sh` and install the zip as above.
+3. Copy `rgds/out/movelist/movelist.bin` to `roms/ports/mvc2-rgds/` on the card, beside the program `mvc2`.
+
+Keep `movelist.bin` to yourself: it holds the game's portraits. The commands are read from the
+game's own tables in `src/`; the words for the assist types follow John Malone's FAQ of 2001/02.
 
 ## Licence
 
